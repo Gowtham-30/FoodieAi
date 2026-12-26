@@ -40,7 +40,7 @@ const chatWithAI = async (req, res) => {
   try {
     const completion = await client.chat.completions.create(
       {
-        model: process.env.AI_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: process.env.AI_MODEL || process.env.GROQ_MODEL || "qwen/qwen3.8-27b",
         messages: [
           { role: "system", content: systemPrompt },
           ...messages.map(({ role, content }) => ({ role, content: content.trim() })),

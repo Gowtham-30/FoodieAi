@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm --prefix client ci
+          npm --prefix server ci
+
+      - name: Lint frontend
+        run: npm --prefix client run lint
+
+      - name: Build frontend
+        run: npm --prefix client run build
+
+      - name: Test backend
+        run: npm --prefix server test

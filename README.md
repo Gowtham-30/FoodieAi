@@ -62,6 +62,16 @@ npm.cmd run build
 
 Run the backend in production with `npm.cmd start` from `server`. Set `PORT`, `MONGO_URI`, `JWT_SECRET`, `AI_API_KEY`, `AI_API_BASE_URL`, `AI_MODEL`, and `CLIENT_URL` in the deployment environment. Set `CLIENT_URL` to the deployed frontend origin (multiple origins can be comma-separated).
 
+## Testing
+
+See `TESTING.md` for the complete customer journey and negative-test checklist.
+
+```powershell
+npm run lint
+npm run build
+npm run test
+```
+
 ## AI assistant
 
 The floating chat button sends conversation history to `POST /api/chat`. The provider key remains on the server and is never included in the browser bundle. Requests are size-limited and rate-limited. Without an AI API key, chat returns a setup error while the rest of the API remains available.

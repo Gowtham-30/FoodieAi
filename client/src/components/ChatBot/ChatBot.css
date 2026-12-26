@@ -15,8 +15,8 @@
   border: 0;
   border-radius: 50%;
   color: #fff;
-  background: #f15a24;
-  box-shadow: 0 8px 24px #30180e40;
+  background: #d95d3d;
+  box-shadow: 0 10px 27px #74321f45;
   font-size: 25px;
 }
 
@@ -39,7 +39,7 @@
   justify-content: space-between;
   padding: 16px 18px;
   color: #fff;
-  background: #f15a24;
+  background: #354b35;
 }
 
 .chatbot-header div,
@@ -102,7 +102,7 @@
   align-self: flex-end;
   border-bottom-right-radius: 4px;
   color: #fff;
-  background: #f15a24;
+  background: #d95d3d;
 }
 
 .chatbot-message--error {

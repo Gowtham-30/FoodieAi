@@ -83,6 +83,16 @@ The floating chat button sends conversation history to `POST /api/chat`. The pro
 - If a secret was ever committed or pushed, rotate it; adding it to `.gitignore` does not remove it from Git history.
 - Configure your MongoDB network access and deployment environment variables for production.
 
-## Current limitations
+## Current production considerations
 
-This is a starter/demo application. Before using it with real customers, add authorization and ownership checks to order/review endpoints, server-side menu price verification, input validation, and production-grade monitoring. Configure CORS for the deployed frontend. Do not expose real customer data from the demo API.
+This is a polished ordering MVP, not yet a full commercial launch. Before accepting real payments or customer volume, add admin-only food management, ownership and moderation controls for reviews, payment-provider integration, address/phone validation, backups, monitoring, and a privacy policy. Profile photos are currently stored as small image data on the customer record; use managed object storage for a larger production audience.
+
+## Indian menu catalogue
+
+The backend includes 100 additional India-inspired dishes across ten cuisine sections. After configuring Atlas, add or refresh these dishes without deleting existing foods:
+
+```powershell
+npm --prefix server run seed
+```
+
+Seeding matches dishes by name, updates catalog details, and preserves existing menu items and customer data. The menu supports live search and category filtering. Selecting **Add to cart** opens the cart so customers can continue to checkout.

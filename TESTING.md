@@ -4,12 +4,13 @@
 
 1. Create an account at `/register`.
 2. Log in at `/login`.
-3. Open `/menu` and verify dishes load.
-4. Add dishes to the cart.
+3. Open `/menu`, verify 100+ Indian dishes, search for a dish, and filter by cuisine.
+4. Select **Add to cart** and verify the cart opens with that dish.
 5. Increase, decrease, and remove quantities.
 6. Open `/checkout`, verify contact details are pre-filled, and place an order.
 7. Open `/orders` and verify only your orders appear.
-8. Open `/profile`, confirm account details, and log out.
+8. Open `/profile`, edit the name, email and address, choose a PNG/JPG/WebP profile photo under 1 MB, save, and verify the avatar/details update.
+9. Log out.
 
 ## Chatbot
 

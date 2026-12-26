@@ -31,6 +31,13 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const updateProfile = async (details) => {
+    const { data } = await API.patch("/auth/profile", details);
+    setUser(data.user);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    return data.user;
+  };
+
   const logout = () => {
     setToken("");
     setUser(null);
@@ -38,7 +45,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, register, login, logout, isAuthenticated: Boolean(token) }}>
+    <AuthContext.Provider value={{ user, token, register, login, updateProfile, logout, isAuthenticated: Boolean(token) }}>
       {children}
     </AuthContext.Provider>
   );

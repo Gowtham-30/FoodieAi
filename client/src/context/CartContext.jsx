@@ -3,22 +3,19 @@ import { CartContext } from "./CartContextValue";
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => {
-
-  const savedCart = localStorage.getItem("cart");
-
-  return savedCart
-    ? JSON.parse(savedCart)
-    : [];
-
-});
-useEffect(() => {
-
-  localStorage.setItem(
-    "cart",
-    JSON.stringify(cart)
-  );
-
-}, [cart]);
+    try {
+      const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
+      if (!Array.isArray(savedCart)) return [];
+      return savedCart.filter(
+        (item) => item?._id && Number.isInteger(item.quantity) && item.quantity > 0
+      );
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
 
   const addToCart = (food) => {
     const existing = cart.find((item) => item._id === food._id);

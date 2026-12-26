@@ -107,7 +107,46 @@ const loginUser = async (req, res) => {
 
 };
 
+// Update User Profile
+const updateProfile = async (req, res) => {
+  try {
+    const { name, email, address, phone, profileImage } = req.body;
+    if (!name?.trim() || !email?.trim()) {
+      return res.status(400).json({ success: false, message: "Name and email are required." });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail, _id: { $ne: req.user.id } });
+    if (existingUser) {
+      return res.status(409).json({ success: false, message: "That email address is already in use." });
+    }
+
+    if (profileImage !== undefined && profileImage !== "" &&
+        (!/^data:image\/(png|jpeg|webp);base64,/.test(profileImage) || profileImage.length > 1400000)) {
+      return res.status(400).json({ success: false, message: "Choose a PNG, JPG, or WebP image under 1 MB." });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: {
+        name: name.trim(),
+        email: normalizedEmail,
+        address: typeof address === "string" ? address.trim() : "",
+        phone: typeof phone === "string" ? phone.trim() : "",
+        ...(profileImage !== undefined ? { profileImage } : {}),
+      } },
+      { new: true, runValidators: true, select: "-password" }
+    );
+
+    if (!user) return res.status(404).json({ success: false, message: "Account not found." });
+    return res.json({ success: true, message: "Profile updated successfully.", user });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  updateProfile,
 };

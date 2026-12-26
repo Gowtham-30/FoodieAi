@@ -29,3 +29,18 @@ test("unknown API routes return a JSON 404", async () => {
   assert.equal(response.status, 404);
   assert.equal(response.body.success, false);
 });
+
+test("PATCH /api/auth/profile rejects unauthenticated profile changes", async () => {
+  const response = await request(app)
+    .patch("/api/auth/profile")
+    .send({ name: "Test", email: "test@example.test" });
+  assert.equal(response.status, 401);
+  assert.equal(response.body.success, false);
+});
+
+test("Indian food catalogue contains 100 unique dishes across ten categories", () => {
+  const foods = require("../data/indianFoods");
+  assert.equal(foods.length, 100);
+  assert.equal(new Set(foods.map((food) => food.name)).size, 100);
+  assert.equal(new Set(foods.map((food) => food.category)).size, 10);
+});

@@ -23,7 +23,7 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((origin) => origin.trim());
 app.use(cors({ origin: allowedOrigins }));
-app.use(express.json({ limit: "20kb" }));
+app.use(express.json({ limit: "2mb" }));
 
 // API Routes
 app.use("/api/auth", authRoutes);

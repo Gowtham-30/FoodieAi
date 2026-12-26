@@ -1,143 +1,115 @@
 import { useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { FiArrowRight, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { CartContext } from "../../context/CartContextValue";
+import "./Cart.css";
 
 function Cart() {
-  const {
-    cart,
-    increaseQuantity,
-    decreaseQuantity,
-    removeFromCart,
-  } = useContext(CartContext);
-
+  const { cart, increaseQuantity, decreaseQuantity, removeFromCart } = useContext(CartContext);
   const navigate = useNavigate();
-
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <div
-      style={{
-        padding: "40px",
-        maxWidth: "900px",
-        margin: "auto",
-      }}
-    >
-      <h1 style={{ marginBottom: "30px" }}>🛒 My Cart</h1>
+    <main className="cart-page">
+      <header className="cart-heading">
+        <span className="cart-kicker">YOUR NEXT GREAT MEAL</span>
+        <h1>Your bag of <em>happy.</em></h1>
+        <p>Everything is made fresh, just for you.</p>
+      </header>
 
       {cart.length === 0 ? (
-        <h2>Your cart is empty.</h2>
+        <section className="cart-empty">
+          <span>🥣</span>
+          <h2>Good things start with a craving.</h2>
+          <p>Your bag is empty for now. Let’s find something delicious.</p>
+          <Link className="cart-checkout-button" to="/menu">
+            Explore the menu <FiArrowRight />
+          </Link>
+        </section>
       ) : (
-        <>
-          {cart.map((item) => (
-            <div
-              key={item._id}
-              style={{
-                display: "flex",
-                gap: "20px",
-                alignItems: "center",
-                border: "1px solid #ddd",
-                borderRadius: "10px",
-                padding: "20px",
-                marginBottom: "20px",
-              }}
-            >
-              <img
-                src={item.image}
-                alt={item.name}
-                style={{
-                  width: "150px",
-                  height: "120px",
-                  objectFit: "cover",
-                  borderRadius: "10px",
-                }}
-              />
+        <div className="cart-layout">
+          <section className="cart-items-card">
+            <div className="cart-card-heading">
+              <h2>Your picks <span>{cart.length}</span></h2>
+              <Link to="/menu">Add more dishes</Link>
+            </div>
 
-              <div style={{ flex: 1 }}>
-                <h2>{item.name}</h2>
+            {cart.map((item) => (
+              <article className="cart-item" key={item._id}>
+                <img src={item.image} alt={item.name} />
 
-                <p>{item.description}</p>
-
-                <h3 style={{ color: "#ff5722" }}>
-                  ₹ {item.price}
-                </h3>
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "15px",
-                    marginTop: "10px",
-                  }}
-                >
-                  <button
-                    onClick={() =>
-                      decreaseQuantity(item._id)
-                    }
-                  >
-                    -
-                  </button>
-
-                  <span>{item.quantity}</span>
-
-                  <button
-                    onClick={() =>
-                      increaseQuantity(item._id)
-                    }
-                  >
-                    +
-                  </button>
+                <div className="cart-item-details">
+                  <h3>{item.name}</h3>
+                  <p>{item.category || item.description}</p>
+                  <b>₹{item.price}</b>
                 </div>
 
-                <h4 style={{ marginTop: "10px" }}>
-                  Subtotal: ₹
-                  {item.price * item.quantity}
-                </h4>
+                <div className="cart-item-actions">
+                  <div className="cart-quantity">
+                    <button
+                      aria-label={`Decrease ${item.name} quantity`}
+                      onClick={() => decreaseQuantity(item._id)}
+                    >
+                      <FiMinus />
+                    </button>
 
-                <button
-                  onClick={() =>
-                    removeFromCart(item._id)
-                  }
-                  style={{
-                    marginTop: "10px",
-                    background: "red",
-                    color: "white",
-                    border: "none",
-                    padding: "8px 15px",
-                    borderRadius: "6px",
-                    cursor: "pointer",
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
+                    <span>{item.quantity}</span>
+
+                    <button
+                      aria-label={`Increase ${item.name} quantity`}
+                      onClick={() => increaseQuantity(item._id)}
+                    >
+                      <FiPlus />
+                    </button>
+                  </div>
+
+                  <b className="cart-subtotal">₹{item.price * item.quantity}</b>
+
+                  <button
+                    className="cart-remove"
+                    aria-label={`Remove ${item.name}`}
+                    onClick={() => removeFromCart(item._id)}
+                  >
+                    <FiTrash2 />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </section>
+
+          <aside className="cart-summary">
+            <span className="cart-kicker">A GOOD CHOICE</span>
+            <h2>Order summary</h2>
+
+            <div>
+              <span>Items subtotal</span>
+              <b>₹{total}</b>
             </div>
-          ))}
 
-          <hr />
+            <div>
+              <span>Delivery</span>
+              <b className="cart-free">FREE</b>
+            </div>
 
-          <h2>Total Amount : ₹ {total}</h2>
+            <div className="cart-total">
+              <span>Total</span>
+              <b>₹{total}</b>
+            </div>
 
-          <button
-            onClick={() => navigate("/checkout")}
-            style={{
-              marginTop: "20px",
-              background: "#ff5722",
-              color: "white",
-              border: "none",
-              padding: "15px 30px",
-              borderRadius: "10px",
-              cursor: "pointer",
-              fontSize: "18px",
-            }}
-          >
-            Proceed to Checkout
-          </button>
-        </>
+            <button
+              className="cart-checkout-button"
+              onClick={() => navigate("/checkout")}
+            >
+              Continue to checkout <FiArrowRight />
+            </button>
+
+            <p className="cart-secure-note">
+              🔒 Safe checkout · Freshly prepared
+            </p>
+          </aside>
+        </div>
       )}
-    </div>
+    </main>
   );
 }
 

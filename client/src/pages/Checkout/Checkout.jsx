@@ -1,8 +1,10 @@
 import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FiArrowLeft, FiArrowRight, FiMapPin, FiShield } from "react-icons/fi";
 import { CartContext } from "../../context/CartContextValue";
-import { useNavigate } from "react-router-dom";
 import API from "../../services/api";
 import { useAuth } from "../../context/useAuth";
+import "./Checkout.css";
 
 
 function Checkout() {
@@ -28,6 +30,11 @@ function Checkout() {
 
 
 
+  const [error, setError] = useState("");
+  const [placing, setPlacing] = useState(false);
+
+
+
   const total = cart.reduce(
 
     (sum, item) =>
@@ -39,34 +46,31 @@ function Checkout() {
 
 
 
-  const handleChange = (e) => {
+  const handleChange = (event) =>
 
     setDetails({
 
       ...details,
 
-      [e.target.name]: e.target.value
+      [event.target.name]: event.target.value
 
     });
 
-  };
+
+
+  const placeOrder = async (event) => {
+
+    event.preventDefault();
 
 
 
-  const placeOrder = async () => {
+    if (!cart.length) return;
 
 
-    if(
-      !details.name ||
-      !details.phone ||
-      !details.address
-    ){
 
-      alert("Please fill all details");
+    setError("");
 
-      return;
-
-    }
+    setPlacing(true);
 
 
 
@@ -80,22 +84,15 @@ function Checkout() {
 
   address: details.address,
 
-  items: cart.map((item) => ({
-    foodId: item._id,
-    name: item.name,
-    quantity: item.quantity,
-    image: item.image,
-    price: item.price,
-  })),
-
-  totalAmount: total,
-
   paymentMethod: details.payment,
+
+  items: cart.map((item) => ({ foodId: item._id, quantity: item.quantity })),
+
 };
 
 
 
-      const res = await API.post(
+      const { data } = await API.post(
 
         "/order/place",
 
@@ -105,275 +102,511 @@ function Checkout() {
 
 
 
-      if(res.data.success){
-
-
-        alert("Order Placed Successfully 🎉");
-
-
-
-        // clear cart after order
+      if (data.success) {
 
         setCart([]);
 
-
-
-        navigate("/orders");
-
+        navigate("/orders", { state: { orderPlaced: true } });
 
       }
 
+    }
 
+    catch (requestError) {
+
+      setError(
+
+        requestError.response?.data?.message ||
+
+        "We couldn’t place your order. Please try again."
+
+      );
 
     }
 
-    catch(error){
+    finally {
 
-
-      alert(
-    error.response?.data?.message ||
-    error.message
-  );
-
-
+      setPlacing(false);
 
     }
-
 
   };
 
 
 
+  if (!cart.length)
+
+    return (
+
+      <main className="checkout-page">
+
+        <section className="checkout-empty">
+
+          <span>🍽️</span>
+
+          <h1>Nothing on the table yet.</h1>
+
+          <p>Add something delicious before you check out.</p>
+
+          <Link to="/menu">
+
+            Browse the menu <FiArrowRight />
+
+          </Link>
+
+        </section>
+
+      </main>
+
+    );
+
+
 
   return (
 
-    <div
-      style={{
-        padding:"40px",
-        maxWidth:"700px",
-        margin:"auto"
-      }}
-    >
-
-
-      <h1>
-        Checkout
-      </h1>
+    <main className="checkout-page">
 
 
 
-      <h2>
-        Order Summary
-      </h2>
+      <header className="checkout-heading">
 
 
 
-      {
-        cart.map((item)=>(
+        <Link to="/cart">
 
 
-          <div
 
-          key={item._id}
+          <FiArrowLeft /> Back to your bag
 
-          style={{
-            marginBottom:"15px",
-            padding:"10px",
-            border:"1px solid #ddd",
-            borderRadius:"8px"
-          }}
+
+
+        </Link>
+
+
+
+        <span className="checkout-kicker">ONE LAST THING</span>
+
+
+
+        <h1>Let’s get this <em>to you.</em></h1>
+
+
+
+        <p>Confirm your delivery details. We’ll take care of the delicious part.</p>
+
+
+
+      </header>
+
+
+
+      {error && (
+
+        <p className="checkout-error" role="alert">
+
+          {error}
+
+        </p>
+
+      )}
+
+      <div className="checkout-layout">
+
+
+
+        <form className="checkout-form" onSubmit={placeOrder}>
+
+
+
+          <section className="checkout-panel">
+
+
+
+            <div className="checkout-panel-heading">
+
+
+
+              <span><FiMapPin /></span>
+
+
+
+              <div>
+
+
+
+                <h2>Delivery details</h2>
+
+
+
+                <p>Where should we bring the good stuff?</p>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+            <div className="checkout-fields">
+
+
+
+              <label>
+
+
+
+                Your name
+
+
+
+                <input
+
+                  required
+
+                  name="name"
+
+                  maxLength={80}
+
+                  value={details.name}
+
+                  onChange={handleChange}
+
+                  placeholder="Name for the order"
+
+                />
+
+
+
+              </label>
+
+
+
+              <label>
+
+
+
+                Phone number
+
+
+
+                <input
+
+                  required
+
+                  name="phone"
+
+                  type="tel"
+
+                  maxLength={24}
+
+                  value={details.phone}
+
+                  onChange={handleChange}
+
+                  placeholder="Contact number"
+
+                />
+
+
+
+              </label>
+
+
+
+              <label className="checkout-field-wide">
+
+
+
+                Delivery address
+
+
+
+                <textarea
+
+                  required
+
+                  name="address"
+
+                  rows={3}
+
+                  maxLength={400}
+
+                  value={details.address}
+
+                  onChange={handleChange}
+
+                  placeholder="House, street, area, city and PIN code"
+
+                />
+
+
+
+              </label>
+
+
+
+            </div>
+
+
+
+          </section>
+
+
+
+          <section className="checkout-panel">
+
+
+
+            <div className="checkout-panel-heading">
+
+
+
+              <span>₹</span>
+
+
+
+              <div>
+
+
+
+                <h2>Payment</h2>
+
+
+
+                <p>Choose how you’d like to pay.</p>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+            <label className="checkout-payment">
+
+
+
+              <input
+
+                type="radio"
+
+                checked={details.payment === "Cash on Delivery"}
+
+                onChange={() => setDetails({ ...details, payment: "Cash on Delivery" })}
+
+              />
+
+
+
+              <span>
+
+
+
+                <b>Cash on Delivery</b>
+
+
+
+                <small>Pay when your food arrives</small>
+
+
+
+              </span>
+
+
+
+              <strong>COD</strong>
+
+
+
+            </label>
+
+
+
+            <label className="checkout-payment checkout-payment-disabled">
+
+
+
+              <input disabled />
+
+
+
+              <span>
+
+
+
+                <b>Online payment</b>
+
+
+
+                <small>UPI and cards · coming soon</small>
+
+
+
+              </span>
+
+
+
+              <strong>SOON</strong>
+
+
+
+            </label>
+
+
+
+          </section>
+
+
+
+          <button
+
+            className="checkout-place-order"
+
+            type="submit"
+
+            disabled={placing}
 
           >
 
+            {placing ? "Placing your order…" : "Place my order"}
 
-            <b>{item.name}</b>
+            <FiArrowRight />
 
-            <br/>
-
-
-            Quantity: {item.quantity}
+          </button>
 
 
-            <br/>
+
+          <p className="checkout-trust">
+
+            <FiShield /> Your details stay safe. No payment is charged online.
+
+          </p>
 
 
-            Price:
 
-            ₹{item.price * item.quantity}
+        </form>
+
+
+
+        <aside className="checkout-summary">
+
+
+
+          <span className="checkout-kicker">MADE FRESH FOR YOU</span>
+
+
+
+          <h2>In your bag</h2>
+
+
+
+          {cart.map((item) => (
+
+            <div className="checkout-summary-item" key={item._id}>
+
+
+
+              <img src={item.image} alt="" />
+
+
+
+              <span>
+
+
+
+                <b>{item.name}</b>
+
+
+
+                <small>Qty {item.quantity}</small>
+
+
+
+              </span>
+
+
+
+              <strong>₹{item.price * item.quantity}</strong>
+
+
+
+            </div>
+
+          ))}
+
+
+
+          <div className="checkout-summary-line">
+
+
+
+            <span>Subtotal</span>
+
+
+
+            <b>₹{total}</b>
+
 
 
           </div>
 
 
-        ))
-      }
 
+          <div className="checkout-summary-line">
 
 
 
-      <h2>
+            <span>Delivery</span>
 
-        Total: ₹{total}
 
-      </h2>
 
+            <b className="checkout-free">FREE</b>
 
 
-      <hr/>
 
+          </div>
 
 
-      <h2>
-        Delivery Details
-      </h2>
 
+          <div className="checkout-summary-total">
 
 
 
-      <input
+            <span>Total due</span>
 
-      name="name"
 
-      placeholder="Your Name"
 
-      value={details.name}
+            <b>₹{total}</b>
 
-      onChange={handleChange}
 
-      style={inputStyle}
 
-      />
+          </div>
 
 
 
+          <p>🤎 Carefully packed, delivered with care.</p>
 
-      <input
 
-      name="phone"
 
-      placeholder="Phone Number"
+        </aside>
 
-      value={details.phone}
 
-      onChange={handleChange}
 
-      style={inputStyle}
+      </div>
 
-      />
 
 
-
-
-
-      <textarea
-
-      name="address"
-
-      placeholder="Delivery Address"
-
-      value={details.address}
-
-      onChange={handleChange}
-
-      style={inputStyle}
-
-      />
-
-
-
-
-
-      <select
-
-      name="payment"
-
-      value={details.payment}
-
-      onChange={handleChange}
-
-      style={inputStyle}
-
-      >
-
-
-        <option>
-          Cash on Delivery
-        </option>
-
-
-        <option>
-          UPI
-        </option>
-
-
-      </select>
-
-
-
-
-
-      <button
-
-      onClick={placeOrder}
-
-      style={buttonStyle}
-
-      >
-
-        Place Order
-
-      </button>
-
-
-
-    </div>
+    </main>
 
   );
 
 }
-
-
-
-
-const inputStyle = {
-
-  width:"100%",
-
-  padding:"12px",
-
-  margin:"10px 0",
-
-  borderRadius:"8px",
-
-  border:"1px solid #ccc",
-
-  fontSize:"16px"
-
-};
-
-
-
-
-const buttonStyle = {
-
-
-  background:"#ff5722",
-
-  color:"white",
-
-  padding:"15px 30px",
-
-  border:"none",
-
-  borderRadius:"10px",
-
-  fontSize:"18px",
-
-  cursor:"pointer"
-
-
-};
-
 
 
 

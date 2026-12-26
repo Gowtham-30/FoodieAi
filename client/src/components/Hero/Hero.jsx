@@ -10,7 +10,7 @@ function Hero() {
         <h1>Good food.<br /><span>Good mood.</span></h1>
         <p>From slow-cooked biryani to street-side favourites, your next comfort meal is just around the corner.</p>
         <div className="hero-actions">
-          <Link className="hero-cta" to="/menu">Explore the menu <FiArrowRight /></Link>
+          <Link className="hero-cta" to="/menu">Order now <FiArrowRight /></Link>
           <span className="hero-delivery"><FiClock /> Freshly made, delivered fast</span>
         </div>
         <div className="hero-social-proof"><span>★ ★ ★ ★ ★</span><b>4.9/5</b><small>loved by food people</small></div>
